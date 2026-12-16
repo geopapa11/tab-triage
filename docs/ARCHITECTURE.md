@@ -224,9 +224,10 @@ Any web page can try to send requests to `localhost`, so the server checks every
 
 ## How it stays running
 
-- **Server:** `scripts/install.sh` writes `~/Library/LaunchAgents/local.tab-triage.plist`
-  with `RunAtLoad` and `KeepAlive`, so macOS starts it at login and restarts it if it exits. It
-  runs `uv run python -m server`. Log: `~/Library/Logs/tab-triage.log`.
+- `scripts/install.sh` runs `uv sync` and writes `~/Library/LaunchAgents/local.tab-triage.plist`.
+  With `RunAtLoad` and `KeepAlive`, macOS starts `.venv/bin/python -m server --port 8765` at
+  login and restarts it if it exits. Starting Python directly leaves the uv cache free for
+  maintenance. The server logs to `~/Library/Logs/tab-triage.log`.
 - **Worker:** Chrome suspends the service worker when idle and wakes it for alarms, tab events
   and messages. Nothing important is kept in module variables; alarms are only created when
   missing, so waking does not postpone them.

@@ -41,7 +41,7 @@ subscription, or reports an API key, the sorting call is refused instead of bein
   supported. Other browsers are untested: Chromium-based ones (Edge, Brave, Opera, Arc) can load
   the extension but the memory reading only looks at Chrome's processes, and Firefox and Safari
   would need a port.
-- **[uv](https://docs.astral.sh/uv/)**, which runs the server (it fetches Python 3.12+ itself).
+- **[uv](https://docs.astral.sh/uv/)** prepares the Python 3.12+ environment during installation and updates.
 - **[Claude Code](https://claude.com/claude-code)** installed at `~/.local/bin/claude` and logged
   in with a claude.ai subscription. Check with `claude auth status`: it should say
   `"authMethod": "claude.ai"`.
@@ -57,8 +57,9 @@ subscription, or reports an API key, the sorting call is refused instead of bein
    scripts/install.sh
    ```
 
-   This installs a login job (`local.tab-triage`) that starts the server each time you log in to
-   your Mac (after a restart, or after logging out and back in) and restarts it if it stops. It prints `Tab Triage server running on http://127.0.0.1:8765` and
+   The installer runs `uv sync` and sets up a login job (`local.tab-triage`). macOS starts
+   the server directly with `.venv/bin/python` at login and restarts it if it stops.
+   The installer prints `Tab Triage server running on http://127.0.0.1:8765` and
    `claude login ok` when it works.
 
 2. Load the extension in Chrome:
@@ -321,7 +322,7 @@ any error from the extension, marked `[tab-triage]`. An empty console means no e
 
 ```bash
 git pull
-launchctl kickstart -k gui/$(id -u)/local.tab-triage
+scripts/install.sh
 ```
 
 Then click reload (↻) on the Tab Triage card in `chrome://extensions` and refresh the dashboard.

@@ -11,7 +11,8 @@ PORT=8765
 
 [ -x "$HOME/.local/bin/claude" ] || { echo "claude CLI not found at ~/.local/bin/claude" >&2; exit 1; }
 
-(cd "$REPO" && "$UV" sync --quiet)
+# Keep the environment at the same path launchd will use, even with a custom uv config.
+(cd "$REPO" && UV_PROJECT_ENVIRONMENT="$REPO/.venv" "$UV" sync --quiet)
 
 mkdir -p "$(dirname "$PLIST")" "$(dirname "$LOG")"
 cat > "$PLIST" <<PLIST
@@ -20,8 +21,8 @@ cat > "$PLIST" <<PLIST
 <plist version="1.0"><dict>
   <key>Label</key><string>$LABEL</string>
   <key>ProgramArguments</key><array>
-    <string>$UV</string><string>run</string><string>--project</string><string>$REPO</string>
-    <string>python</string><string>-m</string><string>server</string><string>--port</string><string>$PORT</string>
+    <string>$REPO/.venv/bin/python</string><string>-m</string><string>server</string>
+    <string>--port</string><string>$PORT</string>
   </array>
   <key>WorkingDirectory</key><string>$REPO</string>
   <key>RunAtLoad</key><true/>
